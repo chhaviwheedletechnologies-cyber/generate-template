@@ -1,0 +1,48 @@
+{
+  "success": true,
+  "site_meta": {
+    "title": "My Business Website",
+    "business_type": "Technology Company",
+    "tech": "react-tailwind",
+    "total_pages": 5
+  },
+  "routing": [
+    { "page_name": "Home", "path": "/", "file_name": "Home.jsx" },
+    { "page_name": "About", "path": "/about", "file_name": "About.jsx" },
+    { "page_name": "Services", "path": "/services", "file_name": "Services.jsx" },
+    { "page_name": "Contact", "path": "/contact", "file_name": "Contact.jsx" },
+    { "page_name": "Blog", "path": "/blog", "file_name": "Blog.jsx" }
+  ],
+  "pages": [
+    {
+      "name": "Home",
+      "file_name": "Home.jsx",
+      "route": "/",
+      "code": "export default function Home() { return (<div><h1>Home Page</h1></div>); }"
+    },
+    {
+      "name": "About",
+      "file_name": "About.jsx",
+      "route": "/about",
+      "code": "export default function About() { return (<div><h1>About Page</h1></div>); }"
+    },
+    {
+      "name": "Services",
+      "file_name": "Services.jsx",
+      "route": "/services",
+      "code": "export default function Services() { return (<div><h1>Services Page</h1></div>); }"
+    },
+    {
+      "name": "Contact",
+      "file_name": "Contact.jsx",
+      "route": "/contact",
+      "code": "export default function Contact() { return (<div><h1>Contact Page</h1></div>); }"
+    },
+    {
+      "name": "Blog",
+      "file_name": "Blog.jsx",
+      "route": "/blog",
+      "code": "export default function Blog() { return (<div><h1>Blog Page</h1></div>); }"
+    }
+  ]
+}

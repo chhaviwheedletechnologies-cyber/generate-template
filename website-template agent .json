@@ -1,0 +1,222 @@
+{
+  "name": "website-template agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-template",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "62405144-269c-4f59-86e0-bdefa669cd99",
+      "name": "Webhook",
+      "webhookId": "104bb11c-4e09-44c5-9f6b-f0d6e6ce0534"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "03822395-1843-4c00-9da3-c468cddb602b",
+              "name": "title",
+              "value": "=={{ $json.body?.title || $json.title || \"My Business Website\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c02bb581-5737-445d-86d6-26280102249a",
+              "name": "business_type",
+              "value": "=={{ $json.body?.business_type || $json.business_type || \"Technology Company\" }}",
+              "type": "string"
+            },
+            {
+              "id": "880597d3-592f-467e-9a8a-7b1742191372",
+              "name": "pages",
+              "value": "=={{ $json.body?.pages || $json.pages || 5 }}",
+              "type": "string"
+            },
+            {
+              "id": "477eb098-2af6-4f3c-963a-0a24a08758d7",
+              "name": "page_names",
+              "value": "=={{ $json.body?.page_names || $json.page_names || [\"Home\",\"About\",\"Services\",\"Contact\",\"Blog\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "b4db9b6e-252f-44c7-83c5-926e472a39ae",
+              "name": "requirements",
+              "value": "=={{ $json.body?.requirements || $json.requirements || \"Modern premium UI, responsive design, clean layout, strong hero section, CTA, testimonials\" }}",
+              "type": "string"
+            },
+            {
+              "id": "49a858ae-507d-4766-b5d3-8de53f28b568",
+              "name": "tech",
+              "value": "react-tailwind",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "28b69b92-a0a4-4640-bce7-300e6f1b3edd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const data = $json;\n\nlet pageNames = data.page_names || [];\nif (typeof pageNames === \"string\") {\n  try {\n    pageNames = JSON.parse(pageNames);\n  } catch {\n    pageNames = pageNames.split(\",\").map(p => p.trim()).filter(Boolean);\n  }\n}\n\nconst totalPages = Number(data.pages) || pageNames.length || 5;\n\nconst normalizedPages = pageNames.length\n  ? pageNames\n  : [\"Home\", \"About\", \"Services\", \"Contact\", \"Blog\"].slice(0, totalPages);\n\nconst prompt = `You are an expert React developer and UI engineer.\n\nGenerate a complete, modern, responsive, multi-page business website based on the client's requirements.\n\nClient Input:\n- Website Title: ${data.title || \"\"}\n- Business Type: ${data.business_type || \"\"}\n- Required Pages Count: ${totalPages}\n- Custom Page Names: ${normalizedPages.join(\", \")}\n- Extra Requirements: ${data.requirements || \"\"}\n- Tech Stack: React + Tailwind CSS\n\nSTRICT RULES:\n1. Use ONLY React + Tailwind CSS.\n2. Do NOT use plain HTML pages.\n3. Do NOT use Vue, Angular, Next.js, Bootstrap, or vanilla JS websites.\n4. Return ONLY valid JSON.\n5. No markdown.\n6. No backticks.\n7. Output must start with { and end with }.\n8. Return all pages inside a \"pages\" array.\n9. Each page must contain complete React component code.\n10. Each page must include realistic business content related to the business type.\n11. The UI must be premium, modern, responsive, clean, and production-style.\n12. Include a responsive navbar and footer in every page.\n13. Navbar links must match the generated pages.\n14. Do not use lorem ipsum, dummy text, placeholder text, or fake sections.\n15. Each page should have a clear structure according to its purpose.\n16. Components should use Tailwind CSS classes directly.\n17. Use export default function ComponentName() for each page.\n18. Use only one component per page output.\n19. File names should be React-friendly, like Home.jsx, About.jsx, Services.jsx.\n20. Every page must be complete enough to use directly in a React project.\n21. Also include a \"site_meta\" object with title, business_type, tech, total_pages.\n22. Also include a \"routing\" array with path and file_name for each page.\n\nRequired JSON structure:\n{\n  \"site_meta\": {\n    \"title\": \"string\",\n    \"business_type\": \"string\",\n    \"tech\": \"react-tailwind\",\n    \"total_pages\": number\n  },\n  \"routing\": [\n    {\n      \"page_name\": \"Home\",\n      \"path\": \"/\",\n      \"file_name\": \"Home.jsx\"\n    }\n  ],\n  \"pages\": [\n    {\n      \"name\": \"Home\",\n      \"file_name\": \"Home.jsx\",\n      \"route\": \"/\",\n      \"code\": \"full React component code here\"\n    }\n  ]\n}\n\nGenerate all requested pages now.`;\n\nreturn {\n  json: {\n    ...data,\n    total_pages: totalPages,\n    page_names: normalizedPages,\n    tech: \"react-tailwind\",\n    prompt\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "345a72e7-791f-4543-9c65-0182dfcf1ef1",
+      "name": "prepare -prompt"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{$json.prompt}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "43e7e721-44ba-4afc-be0e-689e44485e9c",
+      "name": "Generate Website",
+      "credentials": {
+        "openAiApi": {
+          "id": "5dej5CwjpylemSY1",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let raw = \"\";\n\n// 🔥 Correct extraction (MOST IMPORTANT)\nif ($json.message && $json.message.content) {\n  raw = $json.message.content;\n} else if ($json.response) {\n  raw = $json.response;\n} else if ($json.content) {\n  raw = $json.content;\n} else if ($json.output && typeof $json.output === \"string\") {\n  raw = $json.output;\n} else if ($json.output && $json.output[0] && $json.output[0].content) {\n  raw = $json.output[0].content;\n} else {\n  // fallback\n  raw = \"\";\n}\n\n// 🧠 agar array hai → join\nif (Array.isArray(raw)) {\n  raw = raw.map(item => item.text || item.content || \"\").join(\"\");\n}\n\n// ❌ agar empty hai\nif (!raw || raw === \"[object Object]\") {\n  return {\n    json: {\n      success: false,\n      error: \"AI response not found in expected fields\",\n      debug: $json\n    }\n  };\n}\n\n// ensure string\nif (typeof raw !== \"string\") {\n  raw = JSON.stringify(raw);\n}\n\nraw = raw.trim();\n\n// 🔥 JSON parse\nlet parsed;\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  return {\n    json: {\n      success: false,\n      error: \"Invalid JSON returned by AI model\",\n      raw_output: raw\n    }\n  };\n}\n\n// ✅ final return\nreturn {\n  json: {\n    success: true,\n    ...parsed\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        0
+      ],
+      "id": "d4719c51-45bd-48cc-bd8e-f3040dd3e9ae",
+      "name": "Parse Website JSON"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "f80c0abf-f889-4894-8f0c-d7e26c638a9c",
+      "name": "Final Response"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "prepare -prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare -prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Website": {
+      "main": [
+        [
+          {
+            "node": "Parse Website JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Website JSON": {
+      "main": [
+        [
+          {
+            "node": "Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c4a62451-270d-449d-b3c0-4aebc2c09b23",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "13e96d4fe9d0e9f4aec1cfe741c3d9a8a7b7ff1dd0d1f58ad549b633369793e5"
+  },
+  "id": "lytrCtXrXO53nw1r",
+  "tags": []
+}
